@@ -145,10 +145,16 @@ app.delete("/user/:id", async (req, res) => {
   try {
     const data = await fs.readFile(usersFilePath, "utf-8");
     const users = JSON.parse(data);
-    if (id > users.length - 1) {
+
+    if (users.length === 0) {
+      return res.status(404).json({ message: "Users not found." });
+    }
+
+    const index = users.findIndex((user) => user.id === id);
+    if (index === -1) {
       return res.status(404).json({ message: "User ID not found." });
     } else {
-      users.splice(id, 1);
+      users.splice(index, 1);
       await fs.writeFile(usersFilePath, JSON.stringify(users));
       return res.status(201).json({ message: "User deleted successfully." });
     }
