@@ -26,13 +26,12 @@ app.get("/user/getByName", async (req, res) => {
     const data = await fs.readFile(usersFilePath, "utf-8");
     const users = JSON.parse(data);
 
-    users.filter((user) => {
-      if (user.name == name) {
+    users.forEach((user) => {
+      if (user.name === name) {
         return res.status(201).json(user);
-      } else {
-        res.status(404).json({ message: "User name not found." });
       }
     });
+    return res.status(404).json({ message: "User name not found." });
   } catch (error) {
     res.status(500).json({ message: "Server error." });
   }
@@ -43,7 +42,7 @@ app.get("/user/filter", async (req, res) => {
   const minAge = Number(req.query.minAge);
   const data = await fs.readFile(usersFilePath, "utf-8");
   const users = JSON.parse(data);
-  let found = users.filter((user) => user.age > minAge);
+  let found = users.filter((user) => user.age >= minAge);
 
   if (!found) {
     return res.status(404).json({ message: "no user found" });
@@ -146,10 +145,16 @@ app.delete("/user/:id", async (req, res) => {
   try {
     const data = await fs.readFile(usersFilePath, "utf-8");
     const users = JSON.parse(data);
-    if (id > users.length - 1) {
+
+    if (users.length === 0) {
+      return res.status(404).json({ message: "Users not found." });
+    }
+
+    const index = users.findIndex((user) => user.id === id);
+    if (index === -1) {
       return res.status(404).json({ message: "User ID not found." });
     } else {
-      users.splice(id, 1);
+      users.splice(index, 1);
       await fs.writeFile(usersFilePath, JSON.stringify(users));
       return res.status(201).json({ message: "User deleted successfully." });
     }
